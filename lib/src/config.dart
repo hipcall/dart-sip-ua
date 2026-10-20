@@ -64,6 +64,15 @@ class Settings {
   /// ICE Gathering Timeout (in millisecond).
   int ice_gathering_timeout = 500;
 
+  /// End ICE gathering at the first server-reflexive candidate instead of
+  /// waiting out [ice_gathering_timeout]. Enough for a peer on a public
+  /// address, which only needs our public address to reach us.
+  bool ice_gathering_stop_on_srflx = false;
+
+  /// Rewrites every local SDP (offer or answer) before it is sent. The peer
+  /// connection's own local description is not changed.
+  String Function(String sdp)? local_sdp_filter;
+
   /// Call statistics in the log
   bool log_call_statistics = false;
 
@@ -258,6 +267,12 @@ class Checks {
     },
     'ice_gathering_timeout': (Settings src, Settings? dst) {
       dst!.ice_gathering_timeout = src.ice_gathering_timeout;
+    },
+    'ice_gathering_stop_on_srflx': (Settings src, Settings? dst) {
+      dst!.ice_gathering_stop_on_srflx = src.ice_gathering_stop_on_srflx;
+    },
+    'local_sdp_filter': (Settings src, Settings? dst) {
+      dst!.local_sdp_filter = src.local_sdp_filter;
     },
     'log_call_statistics': (Settings src, Settings? dst) {
       dst!.log_call_statistics = src.log_call_statistics;
