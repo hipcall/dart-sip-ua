@@ -109,6 +109,11 @@ class RTCSession extends EventManager implements Owner {
   // Is late SDP being negotiated.
   bool _late_sdp = false;
 
+  // Whether a 1xx with SDP was applied (or is being applied) as the answer to
+  // our initial offer. Set before the setRemoteDescription is awaited, so a 2xx
+  // racing it still sees it.
+  bool _earlyRemoteSdp = false;
+
   // Default rtcOfferConstraints and rtcAnswerConstrainsts (passed in connect() or answer()).
   Map<String, dynamic>? _rtcOfferConstraints;
   Map<String, dynamic>? _rtcAnswerConstraints;
@@ -2675,6 +2680,7 @@ class RTCSession extends EventManager implements Owner {
       RTCSessionDescription answer =
           RTCSessionDescription(response.body, SdpType.answer.name);
 
+      _earlyRemoteSdp = true;
       try {
         await _connection!.setRemoteDescription(answer);
       } catch (error) {
@@ -2718,10 +2724,16 @@ class RTCSession extends EventManager implements Owner {
 
       // Be ready for 200 with SDP after a 180/183 with SDP.
       // We created a SDP 'answer' for it, so check the current signaling state.
-      if (_connection!.signalingState ==
-              RTCSignalingState.RTCSignalingStateStable ||
-          _connection!.signalingState ==
-              RTCSignalingState.RTCSignalingStateHaveLocalOffer) {
+      // Without an early SDP the offer we sent is still pending and this 200
+      // answers it: apply it as is. A fresh offer would not be the one the far
+      // end answered, and costs two native round trips before media can start.
+      // (Not decided on signalingState alone: it is cached from native events
+      // and can still read have-local-offer while a 183's answer is applied.)
+      if (_earlyRemoteSdp &&
+          (_connection!.signalingState ==
+                  RTCSignalingState.RTCSignalingStateStable ||
+              _connection!.signalingState ==
+                  RTCSignalingState.RTCSignalingStateHaveLocalOffer)) {
         try {
           RTCSessionDescription offer =
               await _connection!.createOffer(_rtcOfferConstraints!);
