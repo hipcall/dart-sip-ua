@@ -1853,10 +1853,10 @@ class RTCSession extends EventManager implements Owner {
         _connection!.onIceGatheringState = null;
         _iceGatheringState = RTCIceGatheringState.RTCIceGatheringStateComplete;
         _rtcReady = true;
-        RTCSessionDescription? desc = await _connection!.getLocalDescription();
+        RTCSessionDescription desc =
+            _filterLocalSdp((await _connection!.getLocalDescription())!);
         logger.d('emit "sdp"');
-        emit(
-            EventSdp(originator: Originator.local, type: type, sdp: desc!.sdp));
+        emit(EventSdp(originator: Originator.local, type: type, sdp: desc.sdp));
         completer.complete(desc);
       }
     }
@@ -1872,6 +1872,13 @@ class RTCSession extends EventManager implements Owner {
     _connection!.onIceCandidate = (RTCIceCandidate candidate) {
       if (candidate != null) {
         emit(EventIceCandidate(candidate, ready));
+        if (ua.configuration.ice_gathering_stop_on_srflx &&
+            utils.isServerReflexiveCandidate(candidate.candidate)) {
+          // Our public address is all a peer on a public IP needs. Waiting
+          // for more candidates would only hold back the INVITE.
+          ready();
+          return;
+        }
         if (!hasCandidate) {
           hasCandidate = true;
           /**
@@ -1901,13 +1908,23 @@ class RTCSession extends EventManager implements Owner {
     if (_iceGatheringState ==
         RTCIceGatheringState.RTCIceGatheringStateComplete) {
       _rtcReady = true;
-      RTCSessionDescription? desc = await _connection!.getLocalDescription();
+      RTCSessionDescription desc =
+          _filterLocalSdp((await _connection!.getLocalDescription())!);
       logger.d('emit "sdp"');
-      emit(EventSdp(originator: Originator.local, type: type, sdp: desc!.sdp));
+      emit(EventSdp(originator: Originator.local, type: type, sdp: desc.sdp));
       return desc;
     }
 
     return completer.future;
+  }
+
+  /// [desc] as it should go out on the wire: run through
+  /// [Settings.local_sdp_filter]. The connection keeps the original.
+  RTCSessionDescription _filterLocalSdp(RTCSessionDescription desc) {
+    String Function(String sdp)? filter = ua.configuration.local_sdp_filter;
+    String? sdp = desc.sdp;
+    if (filter == null || sdp == null) return desc;
+    return RTCSessionDescription(filter(sdp), desc.type);
   }
 
   /**

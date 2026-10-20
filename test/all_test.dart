@@ -1,6 +1,7 @@
 import 'test_call_events.dart' as CallEvents;
 import 'test_classes.dart' as Classes;
 import 'test_digest_authentication.dart' as DigestAuthentication;
+import 'test_ice_candidate.dart' as IceCandidate;
 import 'test_normalize_target.dart' as NormalizeTarget;
 import 'test_parser.dart' as Parser;
 import 'test_websocket_close.dart' as WebsocketClose;
@@ -20,6 +21,9 @@ void main() {
     func();
   }
   for (Function func in DigestAuthentication.testFunctions) {
+    func();
+  }
+  for (Function func in IceCandidate.testFunctions) {
     func();
   }
   for (Function func in WebsocketClose.testFunctions) {

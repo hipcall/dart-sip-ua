@@ -26,6 +26,11 @@ bool test2XX(String statusCode) {
   return statusCode.contains(RegExp(r'^2[0-9]{2}$'));
 }
 
+/// Whether an ICE candidate line (`candidate:… typ srflx …`) carries our
+/// server-reflexive, i.e. public, address.
+bool isServerReflexiveCandidate(String? candidate) =>
+    candidate != null && candidate.contains(' typ srflx');
+
 class Math {
   static double randomDouble() => _random.nextDouble();
   static int random() => _random.nextInt(0x7FFFFFFF);

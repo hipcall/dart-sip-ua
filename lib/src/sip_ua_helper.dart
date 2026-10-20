@@ -181,6 +181,8 @@ class SIPUAHelper extends EventManager {
     _settings.dtmf_mode = uaSettings.dtmfMode;
     _settings.session_timers = uaSettings.sessionTimers;
     _settings.ice_gathering_timeout = uaSettings.iceGatheringTimeout;
+    _settings.ice_gathering_stop_on_srflx = uaSettings.iceGatheringStopOnSrflx;
+    _settings.local_sdp_filter = uaSettings.localSdpFilter;
     _settings.session_timers_refresh_method =
         uaSettings.sessionTimersRefreshMethodEnum;
     _settings.instance_id = uaSettings.instanceId;
@@ -925,6 +927,16 @@ class UaSettings {
 
   /// ICE Gathering Timeout, default 500ms
   int iceGatheringTimeout = 500;
+
+  /// End ICE gathering at the first server-reflexive candidate instead of
+  /// waiting out [iceGatheringTimeout], which then only caps the wait.
+  /// Default false.
+  bool iceGatheringStopOnSrflx = false;
+
+  /// Rewrites every local SDP (offer or answer) before it is sent, e.g. to
+  /// drop candidates the far end can't use. The peer connection's own local
+  /// description is not changed.
+  String Function(String sdp)? localSdpFilter;
 
   /// Max interval between recovery connection, default 30 sec
   int connectionRecoveryMaxInterval = 30;
