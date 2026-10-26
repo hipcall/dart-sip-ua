@@ -64,8 +64,8 @@ class Settings {
   /// ICE Gathering Timeout (in millisecond).
   int ice_gathering_timeout = 500;
 
-  /// End ICE gathering at the first server-reflexive candidate instead of
-  /// waiting out [ice_gathering_timeout]. Enough for a peer on a public
+  /// End ICE gathering at the first IPv4 server-reflexive candidate instead
+  /// of waiting out [ice_gathering_timeout]. Enough for a peer on a public
   /// address, which only needs our public address to reach us.
   bool ice_gathering_stop_on_srflx = false;
 

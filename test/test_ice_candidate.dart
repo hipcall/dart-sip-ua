@@ -23,6 +23,14 @@ List<void Function()> testFunctions = <void Function()>[
                 'candidate:9 1 udp 41885439 198.51.100.7 3478 typ relay raddr '
                 '203.0.113.10 rport 8822 generation 0'),
             false);
+        // IPv6 srflx: an IPv4-only peer can't use it, so it must not end
+        // gathering (BULUTFON-PLUS-6D).
+        expect(
+            Utils.isServerReflexiveCandidate(
+                'candidate:842163049 1 udp 1685921535 2001:db8:4860::8888 '
+                '45000 typ srflx raddr 2001:db8:330a:1270::268a rport 56344 '
+                'generation 0 network-id 2'),
+            false);
         expect(Utils.isServerReflexiveCandidate(null), false);
         expect(Utils.isServerReflexiveCandidate(''), false);
       }),

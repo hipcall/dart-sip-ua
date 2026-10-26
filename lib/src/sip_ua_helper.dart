@@ -928,8 +928,8 @@ class UaSettings {
   /// ICE Gathering Timeout, default 500ms
   int iceGatheringTimeout = 500;
 
-  /// End ICE gathering at the first server-reflexive candidate instead of
-  /// waiting out [iceGatheringTimeout], which then only caps the wait.
+  /// End ICE gathering at the first IPv4 server-reflexive candidate instead
+  /// of waiting out [iceGatheringTimeout], which then only caps the wait.
   /// Default false.
   bool iceGatheringStopOnSrflx = false;
 
