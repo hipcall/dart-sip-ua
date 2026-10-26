@@ -27,9 +27,15 @@ bool test2XX(String statusCode) {
 }
 
 /// Whether an ICE candidate line (`candidate:… typ srflx …`) carries our
-/// server-reflexive, i.e. public, address.
-bool isServerReflexiveCandidate(String? candidate) =>
-    candidate != null && candidate.contains(' typ srflx');
+/// server-reflexive, i.e. public, IPv4 address. An IPv6 one doesn't count: on
+/// a dual-stack network it can arrive first, and an IPv4-only peer can't use
+/// it, so stopping there sent offers it rejected with 488.
+bool isServerReflexiveCandidate(String? candidate) {
+  if (candidate == null || !candidate.contains(' typ srflx')) return false;
+  // candidate:<foundation> <component> <transport> <priority> <address> …
+  final List<String> fields = candidate.split(' ');
+  return fields.length > 4 && !fields[4].contains(':');
+}
 
 class Math {
   static double randomDouble() => _random.nextDouble();
