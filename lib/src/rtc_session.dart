@@ -841,10 +841,19 @@ class RTCSession extends EventManager implements Owner {
             }
           };
 
-          // .., or when the INVITE transaction times out
-          _request.server_transaction.on(EventStateChanged(),
+          // .., or when the INVITE transaction times out.
+          //
+          // `_request` is dynamic, so a plain `.on(...)` here is a dynamic
+          // call: Dart can't infer `on<T>`'s T from the arguments and falls
+          // back to EventType, then rejects the listener with "TypeError:
+          // (EventStateChanged) => Null is not a subtype of (EventType) =>
+          // void". terminate() threw before _ended(), so the hung-up call
+          // was never ended locally. Type the receiver.
+          final TransactionBase serverTransaction =
+              _request.server_transaction as TransactionBase;
+          serverTransaction.on<EventStateChanged>(EventStateChanged(),
               (EventStateChanged state) {
-            if (_request.server_transaction.state ==
+            if (serverTransaction.state ==
                 TransactionState.TERMINATED) {
               sendRequest(SipMethod.BYE, <String, dynamic>{
                 'extraHeaders': extraHeaders,
